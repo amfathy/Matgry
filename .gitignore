@@ -1,0 +1,19 @@
+Matgary.Core/bin /
+Matgary.Core/obj/
+Matgary.Core/Matgary.Core.csproj
+Matgary.Repository/obj/
+Matgary.Repository/bin/
+Matgary.Repository/Matgary.Repository.csproj
+Matgary.Service/obj/
+Matgary.Service/bin/
+Matgary.Service/Matgary.Service.csproj
+Matgry.APIs/obj/
+Matgry.APIs/bin/
+Matgry.APIs/Matgry.APIs.csproj
+Matgry.APIs/Properties
+Matgry.APIs/appsettings.Development.json
+Matgry.APIs/appsettings.json
+Matgry.APIs/Matgry.APIs.csproj
+Matgry.APIs/Matgry.APIs.csproj.user
+Matgry.APIs/Matgry.APIs.http
+Matgry.APIs.soultion.slnx
