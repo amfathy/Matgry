@@ -1,5 +1,6 @@
 
 using Matgary.Repository.Data;
+using Matgary.Repository.Data.DataSeed;
 using Microsoft.AspNetCore.Components;
 using Microsoft.EntityFrameworkCore;
 
@@ -7,7 +8,7 @@ namespace Matgry.APIs
 {
     public class Program
     {
-        public static void Main(string[] args)
+        public static async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
 
@@ -18,11 +19,28 @@ namespace Matgry.APIs
             builder.Services.AddDbContext<StoreContext>( options =>
             {
                 options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
+                options.LogTo(Console.WriteLine, LogLevel.Information);
             });
             
             #endregion
 
             var app = builder.Build();
+
+            #region Add services to container 
+            // instead of update dbase manually from cmd , we ask CLR to get object from storecontext and 
+            // call Database.MigrateAsync from object .
+            // we explicitlt take the object and call the ctor .
+
+            using (var Scope = app.Services.CreateScope())
+            {
+                var dbContext = Scope.ServiceProvider.GetRequiredService<StoreContext>();
+
+                await dbContext.Database.MigrateAsync(); // update database 
+
+                await StoreContextSeed.SeedAsync(dbContext);
+            }
+
+            #endregion
 
             #region Configure HTTP Request 
             if (app.Environment.IsDevelopment())

@@ -17,6 +17,8 @@ namespace Matgary.Repository.Data.Configurations
 
             builder.Property(x => x.PictureURL).IsRequired().HasMaxLength(250);
 
+            builder.Property(x => x.Price).HasColumnType("decimal(18,2)");
+
             builder.HasOne(x => x.productBrand).WithMany().HasForeignKey(x => x.BrandId);
 
             builder.HasOne(x => x.productType).WithMany().HasForeignKey(x => x.TypeId);
