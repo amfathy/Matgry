@@ -1,4 +1,8 @@
 
+using Matgary.Repository.Data;
+using Microsoft.AspNetCore.Components;
+using Microsoft.EntityFrameworkCore;
+
 namespace Matgry.APIs
 {
     public class Program
@@ -11,7 +15,11 @@ namespace Matgry.APIs
            
             builder.Services.AddControllers();
             builder.Services.AddOpenApi();
-
+            builder.Services.AddDbContext<StoreContext>( options =>
+            {
+                options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
+            });
+            
             #endregion
 
             var app = builder.Build();

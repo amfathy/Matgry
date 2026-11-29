@@ -4,9 +4,9 @@ using System.Text;
 
 namespace Matgary.Core.Entities
 {
-    internal class ProductType : BaseEntity
+    public class ProductType : BaseEntity
     {
-        public string Name { get; set; }
-
+        public string? Name { get; set; }
+        
     }
 }

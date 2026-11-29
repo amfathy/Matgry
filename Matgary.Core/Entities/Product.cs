@@ -4,7 +4,7 @@ using System.Text;
 
 namespace Matgary.Core.Entities
 {
-    internal class Product : BaseEntity
+    public class Product : BaseEntity
     {
         public string?  Name { get; set; }
 
@@ -14,7 +14,7 @@ namespace Matgary.Core.Entities
 
         public decimal Price { get; set; }
 
-        public int BrandId { get; set; }
+        public int BrandId { get; set; } 
 
         public int TypeId { get; set; }
 
