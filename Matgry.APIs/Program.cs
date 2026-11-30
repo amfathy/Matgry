@@ -1,4 +1,7 @@
 
+using Matgary.Core.Entities;
+using Matgary.Core.Repositories;
+using Matgary.Repository;
 using Matgary.Repository.Data;
 using Matgary.Repository.Data.DataSeed;
 using Microsoft.AspNetCore.Components;
@@ -21,12 +24,19 @@ namespace Matgry.APIs
                 options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
                 options.LogTo(Console.WriteLine, LogLevel.Information);
             });
-            
+
+            //-----------------------------------------------------------------------------------------------
+            //INSTED OF CREATING THIS FOR EACH TYPE LIKE : 
+            //builder.Services.AddScoped<IGenericRepository<Product>, GenericRepository<Product>>();
+            builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
+            //-----------------------------------------------------------------------------------------------
+
             #endregion
 
             var app = builder.Build();
 
             #region Add services to container 
+
             // instead of update dbase manually from cmd , we ask CLR to get object from storecontext and 
             // call Database.MigrateAsync from object .
             // we explicitlt take the object and call the ctor .
