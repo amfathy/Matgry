@@ -4,6 +4,7 @@ using Matgary.Core.Repositories;
 using Matgary.Repository;
 using Matgary.Repository.Data;
 using Matgary.Repository.Data.DataSeed;
+using Matgry.APIs.Helper;
 using Microsoft.AspNetCore.Components;
 using Microsoft.EntityFrameworkCore;
 
@@ -28,7 +29,9 @@ namespace Matgry.APIs
             //-----------------------------------------------------------------------------------------------
             //INSTED OF CREATING THIS FOR EACH TYPE LIKE : 
             //builder.Services.AddScoped<IGenericRepository<Product>, GenericRepository<Product>>();
+    
             builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
+            builder.Services.AddAutoMapper(typeof(MappingProfiles));
             //-----------------------------------------------------------------------------------------------
 
             #endregion
@@ -59,10 +62,10 @@ namespace Matgry.APIs
             }
 
             app.UseHttpsRedirection();
-
+            app.UseStaticFiles();
             app.UseAuthorization();
 
-            app.MapControllers(); //
+            app.MapControllers(); 
             #endregion
 
             app.Run();
