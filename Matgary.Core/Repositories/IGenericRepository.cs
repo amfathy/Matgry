@@ -19,7 +19,7 @@ namespace Matgary.Core.Repositories
         #region withSpecification
         public Task<IEnumerable<T>> GetAllAsyncspec(ISpecification<T> spec);
 
-        public Task <T> GetbyIdspec (ISpecification<T> spec);
+        public Task <T> Getbyspec (ISpecification<T> spec);
 
         #endregion
 

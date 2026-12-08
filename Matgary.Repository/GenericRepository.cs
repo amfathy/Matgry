@@ -41,7 +41,7 @@ namespace Matgary.Repository
             return await SpecificationEvaluator<T>.GetQuery(_storeContext.Set<T>() , spec).ToListAsync();      
         }
 
-        public async Task<T> GetbyIdspec(ISpecification<T> spec)
+        public async Task<T> Getbyspec(ISpecification<T> spec)
         {
             return await SpecificationEvaluator<T>.GetQuery(_storeContext.Set<T>(), spec).FirstOrDefaultAsync();
         }
