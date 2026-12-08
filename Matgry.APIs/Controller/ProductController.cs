@@ -1,5 +1,6 @@
 ﻿using Matgary.Core.Entities;
 using Matgary.Core.Repositories;
+using Matgary.Core.Specification;
 using Matgary.Repository.Data;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -24,7 +25,8 @@ namespace Matgry.APIs.Controller
         [HttpGet]
         public async Task<ActionResult<IEnumerable<Product>>> GetProductsAsync()
         {
-            var result = await _productRepo.GetAllAsync();
+            var spec = new ProductWithTypeAndBrandSpecification();
+            var result = await _productRepo.GetAllAsyncspec(spec);
             return Ok(result);
         }
 
@@ -32,7 +34,8 @@ namespace Matgry.APIs.Controller
         [HttpGet("{id}")]
         public async Task<ActionResult<Product>> GetProductAsync(int id)
         {
-            var result = await _productRepo.GetByIdAsync(id);
+            var spec = new ProductWithTypeAndBrandSpecification(id); 
+            var result = await _productRepo.GetbyIdspec(spec);
             return Ok(result); 
         }
 

@@ -1,5 +1,6 @@
 ﻿using Matgary.Core.Entities;
 using Matgary.Core.Repositories;
+using Matgary.Core.Specification;
 using Matgary.Repository.Data;
 using Microsoft.EntityFrameworkCore;
 using System;
@@ -34,5 +35,17 @@ namespace Matgary.Repository
         {
             return _storeContext.Set<T>(); 
         }
+
+        public async Task<IEnumerable<T>> GetAllAsyncspec(ISpecification<T> spec)
+        {
+            return await SpecificationEvaluator<T>.GetQuery(_storeContext.Set<T>() , spec).ToListAsync();      
+        }
+
+        public async Task<T> GetbyIdspec(ISpecification<T> spec)
+        {
+            return await SpecificationEvaluator<T>.GetQuery(_storeContext.Set<T>(), spec).FirstOrDefaultAsync();
+        }
+
+
     }
 }
