@@ -28,6 +28,7 @@ namespace Matgry.APIs
             //-----------------------------------------------------------------------------------------------
             //INSTED OF CREATING THIS FOR EACH TYPE LIKE : 
             //builder.Services.AddScoped<IGenericRepository<Product>, GenericRepository<Product>>();
+    
             builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
             //-----------------------------------------------------------------------------------------------
 
@@ -62,7 +63,7 @@ namespace Matgry.APIs
 
             app.UseAuthorization();
 
-            app.MapControllers(); //
+            app.MapControllers(); 
             #endregion
 
             app.Run();

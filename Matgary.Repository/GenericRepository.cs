@@ -28,5 +28,11 @@ namespace Matgary.Repository
         {
             return await _storeContext.Set<T>().FirstOrDefaultAsync(x => x.Id == id);
         }
+    
+
+        IQueryable<T> IGenericRepository<T>.GetAllQuerable()
+        {
+            return _storeContext.Set<T>(); 
+        }
     }
 }
