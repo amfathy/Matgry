@@ -8,22 +8,24 @@ namespace Matgary.Core.Specification
 {
     public class ProductWithTypeAndBrandSpecification : BaseSpecification <Product>
     {
+        private void applyInclude()
+        {
+            Includes.Add(p => p.productBrand);
+            Includes.Add(p => p.productType);
+        }
         public ProductWithTypeAndBrandSpecification() : base ()
         {
-            Includes.Add( p => p.productBrand );
-            Includes.Add( p => p.productType );
+            applyInclude();
         }
 
         public ProductWithTypeAndBrandSpecification(int id) : base(p => p.Id == id)
         {
-            Includes.Add(p => p.productBrand);
-            Includes.Add(p => p.productType);
+            applyInclude();
         }
 
         public ProductWithTypeAndBrandSpecification(Expression<Func<Product , bool>> criteria) : base(criteria)
         {
-            Includes.Add(p => p.productBrand);
-            Includes.Add(p => p.productType);
+            applyInclude();
         }
     }
 }
