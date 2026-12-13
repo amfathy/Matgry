@@ -1,9 +1,9 @@
-
 using Matgary.Core.Entities;
 using Matgary.Core.Repositories;
 using Matgary.Repository;
 using Matgary.Repository.Data;
 using Matgary.Repository.Data.DataSeed;
+using Matgary.Repository.Identity;
 using Matgry.APIs.Errors;
 using Matgry.APIs.Helper;
 using Matgry.APIs.Middleware;
@@ -26,23 +26,35 @@ namespace Matgry.APIs
 
             builder.Services.AddOpenApi();
 
+
+
+            //-----------------------------------------------------------------------------------------------
+            // database connections 
             builder.Services.AddDbContext<StoreContext>( options =>
             {
                 options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
                 options.LogTo(Console.WriteLine, LogLevel.Information);
             });
+            builder.Services.AddDbContext<AppIdentityDbContext>(Options =>
+            {
+                Options.UseSqlServer(builder.Configuration.GetConnectionString("IdentityConnection"));
+                Options.LogTo(Console.WriteLine, LogLevel.Information);
+            });
+            //-----------------------------------------------------------------------------------------------
+
+
+
 
             //-----------------------------------------------------------------------------------------------
             //INSTED OF CREATING THIS FOR EACH TYPE LIKE : 
             //builder.Services.AddScoped<IGenericRepository<Product>, GenericRepository<Product>>();
-    
             builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
             //-----------------------------------------------------------------------------------------------
 
 
             //-----------------------------------------------------------------------------------------------
             // injection for mapping and Dtos
-            builder.Services.AddAutoMapper(typeof(MappingProfiles));
+            builder.Services.AddAutoMapper(cfg => { },typeof(MappingProfiles).Assembly);
             //----------------------------------------------------------------
 
 
@@ -87,10 +99,13 @@ namespace Matgry.APIs
             using (var Scope = app.Services.CreateScope())
             {
                 var dbContext = Scope.ServiceProvider.GetRequiredService<StoreContext>();
+                var IdentityDbContext = Scope.ServiceProvider.GetRequiredService<AppIdentityDbContext>();
 
-                await dbContext.Database.MigrateAsync(); // update database 
 
-                await StoreContextSeed.SeedAsync(dbContext);
+          //      await dbContext.Database.MigrateAsync(); // update database 
+                await IdentityDbContext.Database.MigrateAsync();
+
+            //    await StoreContextSeed.SeedAsync(dbContext);  
             }
             //-----------------------------------------------------------------------------------------------
             #endregion
