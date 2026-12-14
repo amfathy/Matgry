@@ -31,6 +31,7 @@ namespace Matgary.Repository.Data
         public DbSet<ShoppingCart> ShoppingCarts { get; set; }
 
         public DbSet<CartItem> CartItems { get; set; }
+        public DbSet<Payment> Payments { get; set; }
 
         public DbSet<Order> Orders { get; set; }
 
