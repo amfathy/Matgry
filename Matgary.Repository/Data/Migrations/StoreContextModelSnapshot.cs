@@ -282,6 +282,42 @@ namespace Matgary.Repository.Data.Migrations
                     b.ToTable("ShoppingCarts");
                 });
 
+            modelBuilder.Entity("Matgary.Core.Entities.StockMovement", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("ProductId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Reference")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProductId", "CreatedAt");
+
+                    b.ToTable("StockMovements", t =>
+                        {
+                            t.HasCheckConstraint("CK_StockMovement_Quantity", "[Quantity] > 0");
+                        });
+                });
+
             modelBuilder.Entity("Matgary.Core.Entities.CartItem", b =>
                 {
                     b.HasOne("Matgary.Core.Entities.Product", "Product")
@@ -399,6 +435,17 @@ namespace Matgary.Repository.Data.Migrations
                     b.Navigation("productBrand");
 
                     b.Navigation("productType");
+                });
+
+            modelBuilder.Entity("Matgary.Core.Entities.StockMovement", b =>
+                {
+                    b.HasOne("Matgary.Core.Entities.Product", "Product")
+                        .WithMany()
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Product");
                 });
 
             modelBuilder.Entity("Matgary.Core.Entities.DeliveryMethod", b =>

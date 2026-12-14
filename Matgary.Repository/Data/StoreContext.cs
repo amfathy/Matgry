@@ -38,5 +38,7 @@ namespace Matgary.Repository.Data
         public DbSet<OrderItem> OrderItems { get; set; }
 
         public DbSet<DeliveryMethod> DeliveryMethods { get; set; }
+
+        public DbSet<StockMovement> StockMovements { get; set; }
     }
 }
