@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using Matgary.Core.Entities;
 using Matgry.APIs.DTOs;
+using Microsoft.Extensions.Configuration;
 
 namespace Matgry.APIs.Helper
 {
