@@ -10,9 +10,6 @@ public class ShoppingCartConfig
 {
     public void Configure(EntityTypeBuilder<ShoppingCart> builder)
     {
-        builder.HasOne(x => x.User)
-            .WithOne()
-            .HasForeignKey<ShoppingCart>(x => x.UserId);
 
         builder.HasIndex(x => x.UserId)
             .IsUnique();

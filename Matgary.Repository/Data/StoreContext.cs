@@ -15,7 +15,11 @@ namespace Matgary.Repository.Data
         }
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
-            modelBuilder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
+            modelBuilder.ApplyConfigurationsFromAssembly(
+                Assembly.GetExecutingAssembly(),
+                type => type.Namespace == "Matgary.Repository.Data.Configurations"
+            );
+
             base.OnModelCreating(modelBuilder);
         }
         public DbSet<Product> Products { get; set; }
@@ -27,5 +31,11 @@ namespace Matgary.Repository.Data
         public DbSet<ShoppingCart> ShoppingCarts { get; set; }
 
         public DbSet<CartItem> CartItems { get; set; }
+
+        public DbSet<Order> Orders { get; set; }
+
+        public DbSet<OrderItem> OrderItems { get; set; }
+
+        public DbSet<DeliveryMethod> DeliveryMethods { get; set; }
     }
 }

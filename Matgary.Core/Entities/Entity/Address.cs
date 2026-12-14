@@ -7,7 +7,7 @@ namespace Matgary.Core.Entities.Entity
     public class Address 
 
     {
-        public int id {  get; set; }
+        public int Id {  get; set; }
         public string FirstName { get; set; } = null!;
 
         public string LastName { get; set; } = null!;
