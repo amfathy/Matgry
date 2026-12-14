@@ -3,6 +3,7 @@ using Matgary.Core.Entities;
 using Matgary.Core.Repositories;
 using Matgary.Core.Specification;
 using Matgary.Repository.Data;
+using Matgary.Service.Interfaces;
 using Matgry.APIs.DTOs;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -13,49 +14,26 @@ namespace Matgry.APIs.Controller
 {
     public class ProductController : ApiBaseController
     {
-        // we will use object from GenericRepository
+        private readonly IProductService _productService;
 
-        private readonly IGenericRepository<Product> _productRepo;
-        private readonly IMapper _mapper;
-
-        public ProductController(IGenericRepository<Product> ProductRepo , IMapper mapper )
+        public ProductController(IProductService productService)
         {
-            _productRepo = ProductRepo;
-            _mapper = mapper;   
-            
+            _productService = productService;
         }
 
-        [HttpGet]
-        public async Task<ActionResult<IEnumerable<Product>>> GetProductsAsync()
-        {
-            var spec = new ProductWithTypeAndBrandSpecification();
-            var result = await _productRepo.GetAllAsyncspec(spec);
-
-             var output = _mapper.Map<IEnumerable<Product>, IEnumerable<ProductToReturnDto>>(result); 
-            return Ok(output);
-        }
-
-        // get element by id 
         [HttpGet("{id}")]
-        public async Task<ActionResult<Product>> GetProductAsync(int id)
+        public async Task<ActionResult<ProductToReturnDto>> GetProduct(int id)
         {
-            var spec = new ProductWithTypeAndBrandSpecification(id); 
-            var result = await _productRepo.Getbyspec(spec);
+            var product = await _productService.GetProductByIdAsync(id);
 
-            var output = _mapper.Map<Product, ProductToReturnDto>(result);
-            return Ok(output);
-        }
+            if (product is null)
+                return NotFound();
 
-        [HttpGet("by-price")]
-        public async Task<ActionResult<IEnumerable<Product>>> GetByPrice(int price)
-        {
-            var spec = new ProductWithTypeAndBrandSpecification(p => p.Price == price);
-
-            var result = await _productRepo.GetAllAsyncspec(spec); 
-              
-            var output = _mapper.Map<IEnumerable<Product>, IEnumerable<ProductToReturnDto>>(result);
-            return Ok(output);
+            return Ok(product);
         }
     }
+
+
+
 }
     

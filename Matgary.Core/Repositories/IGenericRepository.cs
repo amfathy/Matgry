@@ -1,28 +1,16 @@
 ﻿using Matgary.Core.Entities;
-using Matgary.Core.Specification;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
-namespace Matgary.Core.Repositories
+namespace Matgary.Core.Repositories;
+
+public interface IGenericRepository<T> where T : BaseEntity
 {
-    public interface IGenericRepository <T> where T : BaseEntity
-    {
-        #region withoutSpecification 
-         Task<IEnumerable<T>> GetAllAsync();
-         Task <T> GetByIdAsync(int id);
-        #endregion
+    Task<IReadOnlyList<T>> GetAllAsync();
 
-     
-        IQueryable<T> GetAllQuerable();
-        
-        #region withSpecification
-        public Task<IEnumerable<T>> GetAllAsyncspec(ISpecification<T> spec);
+    Task<T?> GetByIdAsync(int id);
 
-        public Task <T> Getbyspec (ISpecification<T> spec);
+    Task AddAsync(T entity);
 
-        #endregion
+    void Update(T entity);
 
-    }
-
+    void Delete(T entity);
 }

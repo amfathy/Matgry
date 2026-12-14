@@ -5,6 +5,8 @@ using Matgary.Repository;
 using Matgary.Repository.Data;
 using Matgary.Repository.Data.DataSeed;
 using Matgary.Repository.Identity;
+using Matgary.Repository.Repositories;
+using Matgary.Service.Interfaces;
 using Matgry.APIs.Errors;
 using Matgry.APIs.Extensions;
 using Matgry.APIs.Helper;
@@ -58,6 +60,9 @@ namespace Matgry.APIs
             builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
             //-----------------------------------------------------------------------------------------------
 
+            builder.Services.AddScoped<IProductRepository, ProductRepository>();
+
+            builder.Services.AddScoped<IProductService, ProductService>();
 
             //-----------------------------------------------------------------------------------------------
             // injection for mapping and Dtos
