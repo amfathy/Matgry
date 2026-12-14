@@ -1,22 +1,27 @@
 ﻿using AutoMapper;
 using Matgary.Core.Entities;
 using Matgry.APIs.DTOs;
-using Microsoft.IdentityModel.Tokens;
 
 namespace Matgry.APIs.Helper
 {
-    public class ProductURLResolver : IValueResolver< Product, ProductToReturnDto, string>
+    public class ProductURLResolver
+        : IValueResolver<Product, ProductToReturnDto, string?>
     {
-        private IConfiguration _configuration;
+        private readonly IConfiguration _configuration;
 
         public ProductURLResolver(IConfiguration configuration)
         {
-            _configuration = configuration; 
+            _configuration = configuration;
         }
-        public string Resolve(Product source, ProductToReturnDto destination, string destMember, ResolutionContext context)
+
+        public string? Resolve(
+            Product source,
+            ProductToReturnDto destination,
+            string? destMember,
+            ResolutionContext context)
         {
-            if (source.PictureURL.IsNullOrEmpty())
-                return "";
+            if (string.IsNullOrEmpty(source.PictureURL))
+                return null;
 
             return $"{_configuration["ApiBaseUrl"]}/{source.PictureURL}";
         }
