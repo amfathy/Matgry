@@ -23,6 +23,9 @@ namespace Matgary.Repository.Data
         public DbSet<ProductBrand> ProductBrands { get; set; }
 
         public DbSet<ProductType> ProductTypes { get; set; }
- 
+
+        public DbSet<ShoppingCart> ShoppingCarts { get; set; }
+
+        public DbSet<CartItem> CartItems { get; set; }
     }
 }
