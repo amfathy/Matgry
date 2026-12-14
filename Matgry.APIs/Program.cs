@@ -1,13 +1,16 @@
 using Matgary.Core.Entities;
+using Matgary.Core.Entities.Entity;
 using Matgary.Core.Repositories;
 using Matgary.Repository;
 using Matgary.Repository.Data;
 using Matgary.Repository.Data.DataSeed;
 using Matgary.Repository.Identity;
 using Matgry.APIs.Errors;
+using Matgry.APIs.Extensions;
 using Matgry.APIs.Helper;
 using Matgry.APIs.Middleware;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
@@ -43,6 +46,10 @@ namespace Matgry.APIs
             //-----------------------------------------------------------------------------------------------
 
 
+            //-----------------------------------------------------------------------------------------------
+            // Extension method to add identity service
+            builder.Services.AddIdentityService();
+            //-----------------------------------------------------------------------------------------------
 
 
             //-----------------------------------------------------------------------------------------------
@@ -100,12 +107,15 @@ namespace Matgry.APIs
             {
                 var dbContext = Scope.ServiceProvider.GetRequiredService<StoreContext>();
                 var IdentityDbContext = Scope.ServiceProvider.GetRequiredService<AppIdentityDbContext>();
+                var userManager = Scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
 
-
-          //      await dbContext.Database.MigrateAsync(); // update database 
+                await dbContext.Database.MigrateAsync(); // update database 
                 await IdentityDbContext.Database.MigrateAsync();
 
-            //    await StoreContextSeed.SeedAsync(dbContext);  
+               
+
+                await AppIdentityDbContextSeed.SeedUserAsync(userManager);
+                await StoreContextSeed.SeedAsync(dbContext);  
             }
             //-----------------------------------------------------------------------------------------------
             #endregion
