@@ -47,6 +47,19 @@ namespace Matgary.Repository.Data.DataSeed
                     await DbContext.SaveChangesAsync();
                 }
             }
+
+            if (!DbContext.DeliveryMethods.Any())
+            {
+                var DeliveryMethodData = File.ReadAllText("../Matgary.Repository/Data/DataSeed/DeliveryMethod.json");
+                var DelMethods = JsonSerializer.Deserialize<List<DeliveryMethod>>(DeliveryMethodData);
+
+                if(DelMethods?.Count > 0)
+                {
+                    foreach (var DeliveryMethod in DelMethods)
+                        await DbContext.Set<DeliveryMethod>().AddAsync(DeliveryMethod); 
+                    await DbContext.SaveChangesAsync();
+                }
+            }
            
         }
     }

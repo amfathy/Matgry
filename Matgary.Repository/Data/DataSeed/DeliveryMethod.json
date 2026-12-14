@@ -1,0 +1,17 @@
+[
+  {
+    "ShortName": "Standard",
+    "Description": "Delivery within 3-5 business days",
+    "Cost": 30
+  },
+  {
+    "ShortName": "Express",
+    "Description": "Delivery within 1-2 business days",
+    "Cost": 60
+  },
+  {
+    "ShortName": "Same Day",
+    "Description": "Delivery on the same day",
+    "Cost": 100
+  }
+]
