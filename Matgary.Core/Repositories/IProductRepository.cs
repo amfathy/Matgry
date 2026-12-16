@@ -1,5 +1,6 @@
 ﻿using Matgary.Core.Entities;
 using Matgary.Core.Repositories;
+using Matgary.Service.DTOs;
 using Matgry.APIs.DTOs;
 
 public interface IProductRepository : IGenericRepository<Product>
@@ -8,5 +9,6 @@ public interface IProductRepository : IGenericRepository<Product>
 
     Task<IReadOnlyList<Product>> GetProductsWithDetailsAsync();
 
-    Task<IReadOnlyList<Product>> GetProductsWithDetailsAsync(ProductParam productParam); 
+     Task<PaginationDto<Product>> GetProductsWithDetailsAsync(
+     ProductParam productParam); 
 }

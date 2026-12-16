@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using Matgary.Core.Entities;
+using Matgary.Service.DTOs;
 using Matgary.Service.Interfaces;
 using Matgry.APIs.DTOs;
 
@@ -34,13 +35,19 @@ public class ProductService : IProductService
         return _mapper.Map<IEnumerable<ProductToReturnDto>>(products);
     }
 
-    public async Task<IEnumerable<ProductToReturnDto>> GetProductsAsync(ProductParam productParam)
+    public async Task<PaginationDto<ProductToReturnDto>> GetProductsAsync(ProductParam productParam)
     {
         var products = await _productRepository.GetProductsWithDetailsAsync(productParam);
 
         if (products is null)
             return null;
 
-        return _mapper.Map<IEnumerable<ProductToReturnDto>>(products); 
+        return new PaginationDto<ProductToReturnDto>
+        {
+            PageIndex = products.PageIndex,
+            PageSize = products.PageSize,
+            TotalCount = products.TotalCount,
+            Data = _mapper.Map<IReadOnlyList<ProductToReturnDto>>(products.Data)
+        };
     }
 }

@@ -1,4 +1,5 @@
-﻿using Matgry.APIs.DTOs;
+﻿using Matgary.Service.DTOs;
+using Matgry.APIs.DTOs;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -11,6 +12,6 @@ namespace Matgary.Service.Interfaces
 
         Task<IEnumerable<ProductToReturnDto>> GetProductsAsync();
 
-        Task<IEnumerable<ProductToReturnDto>> GetProductsAsync(ProductParam productParam);
+        Task<PaginationDto<ProductToReturnDto>> GetProductsAsync(ProductParam productParam);
     }
 }
