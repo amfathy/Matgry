@@ -1,383 +1,482 @@
-# Matgry Web API – Getting Started
+# Building a Multi-Project ASP.NET Core Web API
 
-This README is the first part of a practical, code-first guide to the Matgry ASP.NET Core Web API. The objective is to understand how the application starts, how its projects work together, and how an HTTP request reaches a real endpoint.
+This guide explains how to start an ASP.NET Core Web API project using a layered, multi-project solution similar to **Matgry**.
 
-> **Learning path:** This document gets you from cloning the repository to calling the first Products endpoint. Deeper topics (DTOs, dependency injection, EF Core, repositories, AutoMapper, middleware, and authentication) will be documented separately under `docs/`.
+The goal of this README is deliberately limited:
 
-## 1. What you will build and run
+1. Create an empty solution.
+2. Create the projects that will make up the solution.
+3. Understand the project structure and project references.
+4. Configure the API project.
+5. Create and run the first endpoint.
 
-Matgry is organized into four main projects:
+We will **not** explain DTOs, Entity Framework Core, repositories, AutoMapper, authentication, or other topics in depth here. Each project and technical topic will have its own README later.
 
-| Project | Responsibility |
-|---|---|
-| `Matgry.APIs` | HTTP entry point: controllers, middleware, API configuration, and application startup |
-| `Matgary.Core` | Core entities, repository contracts, and shared DTO/parameter types |
-| `Matgary.Repository` | Entity Framework Core DbContexts, entity configurations, migrations, seeding, and repository implementations |
-| `Matgary.Service` | Application/business services, service interfaces, response DTOs, and mapping profiles |
+---
 
-The first endpoint we will call is:
+## 1. Understand what we are building
 
-- `GET /api/product` – retrieve products, with optional filtering, sorting, and pagination.
-- `GET /api/product/{id}` – retrieve one product by its ID.
+A multi-project solution separates an application into projects with different responsibilities. Instead of putting every class in one Web API project, we organize the code so that each project has a clear role.
 
-The actual controller is `Matgry.APIs/Controller/ProductController.cs`. Its base class, `ApiBaseController`, defines the common route `api/[controller]`. Because the controller class is named `ProductController`, the route becomes `api/product`.
+For a solution similar to Matgry, we can start with these four projects:
 
-## 2. Prerequisites
+| Project | Type | Main responsibility |
+|---|---|---|
+| `Matgry.APIs` | ASP.NET Core Web API | Receives HTTP requests and returns HTTP responses. Contains controllers and application startup. |
+| `Matgary.Core` | Class Library | Contains core entities and abstractions/contracts shared by other projects. |
+| `Matgary.Repository` | Class Library | Contains database access, EF Core DbContexts, configurations, migrations, and repository implementations. |
+| `Matgary.Service` | Class Library | Contains application/business services and service interfaces. |
 
-Install the following before running the repository:
+> **Naming note:** The repository currently uses the spelling `Matgary` for the Core, Repository, and Service projects. Keep project and namespace names consistent when creating your own solution. The spelling above follows the existing repository names.
 
-1. **.NET SDK** – the project files target a specific .NET version. Check the `TargetFramework` in the `.csproj` files and install the matching SDK. You can see installed SDKs with:
+### Why do we need more than one project?
 
-   ```bash
-   dotnet --list-sdks
-   dotnet --info
-   ```
+Imagine that we put controllers, database queries, business logic, and entities in one Web API project. As the application grows, the project becomes difficult to maintain and test.
 
-2. **SQL Server** – the application configures SQL Server connections for the store database and the Identity database.
-3. **IDE or editor** – Visual Studio, Visual Studio Code, or Rider.
-4. **API client** – the project maps an OpenAPI document in Development. You can also use Postman or curl.
+Separating responsibilities gives us clearer boundaries:
 
-> **Configuration note:** The repository's startup code reads connection strings named `DefaultConnection` and `IdentityConnection`. Set both in your local configuration before running the API. Do not commit real passwords or production connection strings.
+- The API project focuses on HTTP.
+- The Core project holds central application concepts and contracts.
+- The Repository project focuses on persistence.
+- The Service project coordinates application operations.
 
-## 3. Clone the repository
+This is a starting architecture, not the only possible architecture. The exact placement of interfaces and DTOs may differ between projects.
 
-Open a terminal and run:
+---
+
+## 2. Install the required tools
+
+Before creating the solution, make sure you have:
+
+- **.NET SDK** – required to create, build, and run .NET projects.
+- **IDE or code editor** – Visual Studio, Visual Studio Code, or Rider.
+- **Git** – recommended for source control.
+- **SQL Server** – needed later when we connect the application to a database. It is not required for the first endpoint in this guide.
+
+Check your .NET installation:
 
 ```bash
-git clone https://github.com/amfathy/Matgry.git
-cd Matgry
+dotnet --info
+dotnet --list-sdks
 ```
 
-Inspect the repository root:
+The SDK version determines the default target framework used by project templates. In a team project, agree on the .NET version and use the same target framework across the projects.
+
+---
+
+## 3. Create the solution
+
+A **solution** is a container that groups related .NET projects. It makes it possible to build and manage the projects together.
+
+Create a folder and a solution:
 
 ```bash
-dir
+mkdir Matgry
+cd Matgry
+
+dotnet new sln -n Matgry
+```
+
+At this point, the structure is:
+
+```text
+Matgry/
+└── Matgry.sln
+```
+
+Depending on the installed SDK, the solution file may use the newer `.slnx` format. Use the solution file generated by your SDK in the commands that follow.
+
+---
+
+## 4. Create the projects
+
+We need one Web API project and three Class Library projects.
+
+### 4.1 Create the Web API project
+
+`Matgry.APIs` is the startup project. It hosts the application and receives HTTP requests.
+
+```bash
+dotnet new webapi -n Matgry.APIs --use-controllers
+```
+
+The `--use-controllers` option creates a controller-based API template rather than the minimal-API template.
+
+### 4.2 Create the Class Library projects
+
+A Class Library is a project that contains reusable C# code and is referenced by another project. It does not run as a web application by itself.
+
+```bash
+dotnet new classlib -n Matgary.Core
+dotnet new classlib -n Matgary.Repository
+dotnet new classlib -n Matgary.Service
+```
+
+### 4.3 Add all projects to the solution
+
+```bash
+dotnet sln add Matgry.APIs/Matgry.APIs.csproj
+dotnet sln add Matgary.Core/Matgary.Core.csproj
+dotnet sln add Matgary.Repository/Matgary.Repository.csproj
+dotnet sln add Matgary.Service/Matgary.Service.csproj
+```
+
+Check that all projects have been added:
+
+```bash
 dotnet sln list
 ```
 
-**Repository snapshot note:** the current `main` branch tree contains the C# source folders and files, but no tracked `.sln` or `.csproj` files were present when this guide was written. Therefore, the source code can be inspected, but the checkout as currently published may not be buildable with the `dotnet` CLI until the solution/project files are restored or added. If your local working copy contains these files (for example, they are untracked or available on another branch), use their actual paths.
+The solution now groups all four projects, but they do not yet know which other projects they need to use. We will define those relationships next.
 
-## 4. Understand the startup project
+---
 
-The API startup code is in:
+## 5. Understand project references
+
+A **project reference** allows one project to use public types from another project.
+
+For this starting architecture, we will use the following dependency direction:
 
 ```text
-Matgry.APIs/
-  Program.cs
-  Controller/
-    ApiBaseController.cs
-    ProductController.cs
-  Middleware/
-  Extensions/
-  Errors/
+                    Matgry.APIs
+                   /     |      \\
+                  v      v       v
+          Matgary.Core  Repository  Service
+                  ^         |
+                  |         |
+                  +---------+
+             Repository references Core
+             Service references Core
 ```
 
-Once the `.sln` and `.csproj` files are available, run the following from the repository root (replace the placeholder with the actual API project path):
+A simpler way to read the intended references:
+
+| Project | References |
+|---|---|
+| `Matgary.Core` | No project references |
+| `Matgary.Repository` | `Matgary.Core` |
+| `Matgary.Service` | `Matgary.Core` |
+| `Matgry.APIs` | `Matgary.Core`, `Matgary.Repository`, `Matgary.Service` |
+
+Why does the API reference Repository and Service? The API is the **composition root**: it is the place where we configure the application and register concrete implementations with dependency injection. The Service can depend on abstractions declared in Core, while Repository implements the persistence abstractions.
+
+Add the references:
 
 ```bash
-dotnet restore <path-to-Matgry.APIs.csproj>
-dotnet build <path-to-Matgry.APIs.csproj>
-dotnet run --project <path-to-Matgry.APIs.csproj>
+dotnet add Matgary.Repository/Matgary.Repository.csproj reference Matgary.Core/Matgary.Core.csproj
+
+dotnet add Matgary.Service/Matgary.Service.csproj reference Matgary.Core/Matgary.Core.csproj
+
+dotnet add Matgry.APIs/Matgry.APIs.csproj reference Matgary.Core/Matgary.Core.csproj
+dotnet add Matgry.APIs/Matgry.APIs.csproj reference Matgary.Repository/Matgary.Repository.csproj
+dotnet add Matgry.APIs/Matgry.APIs.csproj reference Matgary.Service/Matgary.Service.csproj
 ```
 
-Do not copy the placeholder literally. At present, the published repository tree does not expose the API `.csproj`, so its target framework and exact project path cannot be confirmed from the tracked source files.
+> These are project references only. NuGet packages (such as Entity Framework Core or AutoMapper) are separate dependencies and will be added when we implement the corresponding feature.
 
-### What happens in Program.cs?
+---
 
-The current `Program.cs` follows the standard ASP.NET Core startup pattern:
+## 6. Create the initial folder structure
+
+Projects organize build units and dependencies. Folders organize files inside each project.
+
+Start with a small structure. Do not create every possible folder before you need it.
+
+```text
+Matgry/
+│
+├── Matgry.sln
+│
+├── Matgry.APIs/
+│   ├── Controllers/
+│   ├── Middleware/
+│   ├── Extensions/
+│   ├── Program.cs
+│   ├── appsettings.json
+│   └── Matgry.APIs.csproj
+│
+├── Matgary.Core/
+│   ├── Entities/
+│   ├── Interfaces/
+│   └── Matgary.Core.csproj
+│
+├── Matgary.Repository/
+│   ├── Data/
+│   ├── Configurations/
+│   ├── Repositories/
+│   └── Matgary.Repository.csproj
+│
+└── Matgary.Service/
+    ├── Interfaces/
+    ├── Services/
+    └── Matgary.Service.csproj
+```
+
+The folders above are a suggested starting point. Create them when you start adding the corresponding code. For example, a brand-new project does not need a `Migrations` folder until you introduce EF Core migrations.
+
+### What belongs in each project?
+
+**Matgry.APIs**
+- `Program.cs`: application entry point and configuration.
+- `Controllers/`: HTTP endpoints.
+- `Middleware/`: components that participate in the HTTP request pipeline.
+- `Extensions/`: optional extension methods used to keep startup configuration organized.
+
+**Matgary.Core**
+- `Entities/`: central domain objects, such as Product or Order.
+- `Interfaces/`: abstractions/contracts that other projects implement or consume.
+
+**Matgary.Repository**
+- `Data/`: DbContext and database-related code.
+- `Configurations/`: EF Core entity configurations.
+- `Repositories/`: concrete data-access implementations.
+
+**Matgary.Service**
+- `Interfaces/`: service contracts.
+- `Services/`: application service implementations.
+
+We will create a separate README in each project to explain its folders, responsibilities, and code in detail.
+
+---
+
+## 7. Prepare the API project
+
+The first endpoint should prove that the Web API host, controller discovery, and routing work. We will create a small endpoint that does not depend on SQL Server, repositories, or services.
+
+### 7.1 Register controllers in Program.cs
+
+Open `Matgry.APIs/Program.cs`.
+
+Make sure controller services are registered and controller endpoints are mapped:
 
 ```csharp
 var builder = WebApplication.CreateBuilder(args);
 
-// Register application services.
+// Register MVC controller support.
 builder.Services.AddControllers();
-builder.Services.AddOpenApi();
-
-// Register database contexts, repositories, services,
-// AutoMapper, Identity, and API behavior configuration.
 
 var app = builder.Build();
 
-// Apply migrations and seed data in a service scope.
-
-// Configure middleware and map controllers.
-app.UseMiddleware<ExceptionMiddlware>();
-
-if (app.Environment.IsDevelopment())
-{
-    app.MapOpenApi();
-}
-
-app.UseHttpsRedirection();
-app.UseStaticFiles();
-app.UseAuthorization();
-
+// Map controller routes.
 app.MapControllers();
 
 app.Run();
 ```
 
-There are two important phases:
+Understand the two important parts:
 
-- **Build/configuration phase:** `builder.Services...` registers services in the dependency injection container. These registrations tell ASP.NET Core how to create the objects required by controllers and other components.
-- **Request-processing phase:** after `builder.Build()`, middleware is configured and controller endpoints are mapped. `app.Run()` starts the web application.
+- `builder.Services.AddControllers()` registers the services required for controller-based APIs.
+- `app.MapControllers()` exposes controller actions as HTTP endpoints.
 
-The real repository's `Program.cs` also configures two DbContexts, Identity, generic and product repositories, the product service, AutoMapper, custom validation responses, database migrations, and seed data. We will explain these in dedicated documents rather than hiding them inside this first walkthrough.
+The generated template may contain additional code, such as OpenAPI registration, HTTPS redirection, or development-only configuration. Keep the generated configuration you need; the important requirement for this example is that controllers are registered and mapped.
 
-## 5. Configure the databases
+---
 
-The startup code reads these connection-string keys:
+## 8. Create the first controller
 
-- `DefaultConnection` – used by `StoreContext`.
-- `IdentityConnection` – used by `AppIdentityDbContext`.
+Before implementing Products, create a simple Health endpoint. A health endpoint is useful because it verifies that the API is running without requiring a database.
 
-Add the corresponding values to your local configuration (for example, User Secrets or an untracked local settings file). A development-only example shape is:
+### 8.1 Create ApiBaseController
 
-```json
-{
-  "ConnectionStrings": {
-    "DefaultConnection": "<your-store-sql-server-connection-string>",
-    "IdentityConnection": "<your-identity-sql-server-connection-string>"
-  }
-}
-```
+Create this file:
 
-Do not paste real credentials into this README or commit them to Git.
-
-### Why must SQL Server be available?
-
-During startup, the API creates a service scope, resolves both DbContexts, and calls:
+`Matgry.APIs/Controllers/ApiBaseController.cs`
 
 ```csharp
-await dbContext.Database.MigrateAsync();
-await IdentityDbContext.Database.MigrateAsync();
-```
+using Microsoft.AspNetCore.Mvc;
 
-It then runs the Identity and store seed methods. Consequently, a database connection problem or a migration/seed failure can prevent the application from finishing startup. Make sure SQL Server is running and the connection strings point to reachable databases.
+namespace Matgry.APIs.Controllers;
 
-## 6. Run the API
-
-From the repository root:
-
-```bash
-dotnet run --project <path-to-Matgry.APIs.csproj>
-```
-
-Read the terminal output. ASP.NET Core prints the listening address(es), for example `https://localhost:<port>` or `http://localhost:<port>`. Use the exact address printed by your application; do not assume a port.
-
-In the Development environment, the source maps the OpenAPI document using `app.MapOpenApi()`. Open the OpenAPI endpoint using the route configured by the framework/project, or use the printed application URL with an API client. This repository does not currently show an explicit Swagger UI registration in the inspected startup code, so do not assume a Swagger UI page is available.
-
-## 7. Understand the first endpoint
-
-### 7.1 The shared controller base class
-
-File: `Matgry.APIs/Controller/ApiBaseController.cs`
-
-```csharp
-[Route("api/[controller]")]
 [ApiController]
-public class ApiBaseController : ControllerBase
+[Route("api/[controller]")]
+public abstract class ApiBaseController : ControllerBase
 {
 }
 ```
 
-- `[Route("api/[controller]")]` defines a route template shared by controllers that inherit this base class. The `[controller]` token is replaced by the controller name without the `Controller` suffix.
-- `[ApiController]` enables API-controller conventions such as automatic model-state validation behavior and binding-source inference.
-- `ControllerBase` provides common behavior for HTTP APIs without the view-related features of MVC's `Controller`.
+Let's understand each part:
 
-### 7.2 The Products controller
+**1. `ControllerBase`**
 
-File: `Matgry.APIs/Controller/ProductController.cs`
+The base class for API controllers. It provides methods such as `Ok()`, `NotFound()`, and `BadRequest()` to create HTTP responses.
 
-The controller inherits `ApiBaseController`, so its base route is:
+**2. `[ApiController]`**
+
+Enables API-specific conventions, including automatic model validation responses and binding-source inference.
+
+**3. `[Route("api/[controller]")]`**
+
+Defines a route template. The `[controller]` token is replaced by the controller class name without the `Controller` suffix.
+
+For example, `HealthController` becomes:
 
 ```text
-/api/product
+/api/health
 ```
 
-It receives `IProductService` through constructor injection:
+We put these attributes in a shared base class so that controllers can inherit the common API behavior and route convention.
+
+### 8.2 Create HealthController
+
+Create:
+
+`Matgry.APIs/Controllers/HealthController.cs`
 
 ```csharp
-public class ProductController : ApiBaseController
-{
-    private readonly IProductService _productService;
+namespace Matgry.APIs.Controllers;
 
-    public ProductController(IProductService productService)
+public class HealthController : ApiBaseController
+{
+    [HttpGet]
+    public IActionResult Get()
     {
-        _productService = productService;
+        return Ok(new
+        {
+            status = "Healthy",
+            message = "Matgry API is running"
+        });
     }
 }
 ```
 
-This means the controller depends on the service interface, not on a concrete service implementation. The dependency injection registration in `Program.cs` maps `IProductService` to `ProductService`.
+What does this endpoint do?
 
-### 7.3 Endpoint A – get all products
+- `HealthController` inherits the route `api/[controller]`.
+- `[HttpGet]` means the action handles HTTP GET requests.
+- `IActionResult` represents an HTTP action result.
+- `Ok(...)` returns HTTP status code `200 OK` with the supplied response body.
 
-The controller action is:
+The endpoint does not access a database. Its only purpose is to prove that the application can receive a request and return a response.
 
-```csharp
-[HttpGet]
-public async Task<ActionResult<PaginationDto<ProductToReturnDto>>> GetProducts(
-    [FromQuery] ProductParam productParam)
+---
+
+## 9. Build and run the application
+
+From the solution root:
+
+```bash
+dotnet restore
+dotnet build
+dotnet run --project Matgry.APIs/Matgry.APIs.csproj
+```
+
+The terminal will print the address(es) on which the application is listening. Use the exact URL shown in your terminal.
+
+For example, if the application prints `https://localhost:7001`, the endpoint URL will be:
+
+```text
+https://localhost:7001/api/health
+```
+
+The port shown here is only an example. Your actual port may be different depending on the launch profile.
+
+---
+
+## 10. Test the first endpoint
+
+You can test the endpoint using a browser, Postman, or curl.
+
+Using curl (replace the URL with the address printed by your application):
+
+```bash
+curl -i https://localhost:7001/api/health
+```
+
+Expected response (the exact formatting may differ):
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
 {
-    var products = await _productService.GetProductsAsync(productParam);
-    return Ok(products);
+  "status": "Healthy",
+  "message": "Matgry API is running"
 }
 ```
 
-The HTTP request is:
+<details>
+<summary>What have we achieved?</summary>
+
+We created a multi-project .NET solution, established project references, prepared an API startup pipeline, created a controller, defined a route, and successfully exposed an HTTP GET endpoint.
+
+At this stage, we have **not** connected SQL Server or implemented the Repository and Service layers. That is intentional: first verify the Web API foundation, then add one architectural responsibility at a time.
+
+</details>
+
+---
+
+## 11. Understand the request flow
+
+When a client sends:
 
 ```http
-GET /api/product
+GET /api/health
 ```
 
-Optional query parameters are bound to `ProductParam`. The implementation supports these filters/sorting inputs:
-
-| Query parameter | Purpose |
-|---|---|
-| `Id` | Filter by product ID |
-| `brandId` | Filter by brand ID |
-| `typeId` | Filter by type ID |
-| `sort` | Sort: `priceAsc`, `priceDesc`, `nameAsc`, or `nameDesc` |
-| `PageIndex` | Requested page number; defaults to `1` and is clamped to a minimum of `1` |
-| `PageSize` | Number of records per page; defaults to `10` and is clamped between `1` and `10` |
-
-For example, after checking the parameter defaults and database contents in your local project, a request could look like:
-
-```http
-GET /api/product?brandId=1&typeId=2&sort=priceAsc&PageIndex=1&PageSize=10
-```
-
-The parameter names and defaults are based on `Matgary.Core/DTOs/ProductParam.cs`. Query-string binding is generally case-insensitive, but use the names shown in the DTO for consistency. The current implementation limits `PageSize` to a maximum of 10.
-
-The action returns `Ok(products)`, which produces an HTTP `200 OK` response when the operation completes successfully.
-
-### 7.4 Endpoint B – get one product by ID
-
-The second action is:
-
-```csharp
-[HttpGet("{id}")]
-public async Task<ActionResult<ProductToReturnDto>> GetProduct(int id)
-{
-    var product = await _productService.GetProductByIdAsync(id);
-
-    if (product is null)
-        return NotFound();
-
-    return Ok(product);
-}
-```
-
-Request:
-
-```http
-GET /api/product/1
-```
-
-- If the product exists, the API returns `200 OK` and the mapped product DTO.
-- If it does not exist, the API returns `404 Not Found`.
-
-## 8. Follow the request through the layers
-
-For `GET /api/product/1`, the current implementation follows this path:
+ASP.NET Core processes the request and routes it to the matching controller action:
 
 ```text
 HTTP Client
     |
     v
-ASP.NET Core middleware pipeline
+ASP.NET Core Request Pipeline
     |
     v
-Controller routing
+Endpoint Routing
     |
     v
-ProductController.GetProduct(id)
+HealthController.Get()
     |
     v
-IProductService
+Ok(response body)
     |
     v
-ProductService.GetProductByIdAsync(id)
-    |
-    v
-IProductRepository
-    |
-    v
-ProductRepository.GetProductWithDetailsAsync(id)
-    |
-    v
-StoreContext / Entity Framework Core
-    |
-    v
-SQL Server
+HTTP 200 OK + JSON
 ```
 
-The service checks whether the entity was found and uses AutoMapper to convert the entity into `ProductToReturnDto`. The controller translates the result into an HTTP response.
-
-This separation is useful because each layer has a focused responsibility:
-
-- **Controller:** HTTP concerns (route, input binding, status codes).
-- **Service:** application logic and mapping to a response model.
-- **Repository:** data-access query.
-- **DbContext:** EF Core representation of the database session and entity sets.
-
-## 9. Test the endpoint
-
-Use Postman, curl, or another HTTP client.
-
-Example with curl (replace the port with the one printed by `dotnet run`):
-
-```bash
-curl -k "https://localhost:<port>/api/product"
-curl -k "https://localhost:<port>/api/product/1"
-```
-
-The `-k` option tells curl to skip local development certificate validation. Use it only for local development; do not disable certificate validation in production.
-
-For query parameters:
-
-```bash
-curl -k "https://localhost:<port>/api/product?brandId=1&sort=priceAsc&PageIndex=1&PageSize=10"
-```
-
-Check the following:
-
-- The application starts without database or migration errors.
-- The request reaches the Products controller.
-- The response status is appropriate (`200` or `404` for the ID endpoint).
-- The returned JSON matches the expected DTO/pagination shape.
-
-## 10. Troubleshooting
-
-| Symptom | What to check |
-|---|---|
-| `dotnet` command not found | Install the .NET SDK and reopen the terminal. |
-| Build fails with target-framework errors | Install the SDK that matches the project's `TargetFramework`. |
-| SQL connection error at startup | Check SQL Server availability and both connection strings. |
-| Login/database permission error | Verify the SQL Server authentication mode and database permissions. |
-| Migration fails | Check migration state, schema permissions, and whether the correct DbContext is being used. |
-| API starts but request returns 404 | Check the URL, controller route, controller mapping, and endpoint path. |
-| Product ID returns 404 | Verify that the product exists in the store database. |
-| OpenAPI document is unavailable | Ensure the application is running in Development and inspect the OpenAPI route/configuration for the installed ASP.NET Core version. |
-
-## 11. What we will document next
-
-The README is the orientation and first-run guide. Each topic below will have its own focused explanation, with code from this repository, diagrams, examples, trade-offs, and common mistakes.
-
-1. [ ] Project structure and responsibilities
-2. [ ] Dependency Injection and service lifetimes
-3. [ ] Controllers, routing, model binding, and HTTP responses
-4. [ ] DTOs – why they exist and how request/response DTOs differ from entities
-5. [ ] Entity Framework Core and DbContext
-6. [ ] Repository pattern and generic repositories
-7. [ ] Service layer and separation of concerns
-8. [ ] AutoMapper and mapping profiles
-9. [ ] Filtering, sorting, and pagination
-10. [ ] Middleware and global exception handling
-11. [ ] Validation and consistent API error responses
-12. [ ] ASP.NET Core Identity and authentication
+This is the first milestone. Later, when we implement a real feature such as Products, the controller will call a Service, which can use a Repository to retrieve data.
 
 ---
 
-**Important:** This README explains the code paths found in the current repository source. Verify the local `.csproj` target framework, launch profile/ports, and connection-string values in your checkout before treating environment-specific commands or URLs as fixed.
+## 12. Common problems
+
+| Problem | What to check |
+|---|---|
+| `dotnet` is not recognized | Install the .NET SDK and reopen the terminal. |
+| Project is not found | Run commands from the solution root and check project paths. |
+| Build cannot find a referenced project | Verify the project reference paths and that every project was added to the solution. |
+| No endpoint is found (404) | Check `[Route]`, `[HttpGet]`, controller naming, and `app.MapControllers()`. |
+| Controller is not discovered | Check `builder.Services.AddControllers()` and that the controller is public and follows the controller conventions. |
+| HTTPS certificate warning | Trust the local ASP.NET Core development certificate or test through the configured HTTP address. |
+
+---
+
+## 13. What comes next?
+
+The root README explains how to create the solution structure and reach the first endpoint. Next, we will add a separate README to each project.
+
+| Documentation | What it will explain |
+|---|---|
+| `Matgry.APIs/README.md` | API startup, Program.cs, controllers, routing, middleware, configuration, and HTTP pipeline |
+| `Matgary.Core/README.md` | Entities, abstractions, interfaces, and core project design |
+| `Matgary.Repository/README.md` | DbContext, EF Core, configurations, migrations, seeding, and repositories |
+| `Matgary.Service/README.md` | Services, service interfaces, DTOs, mapping, and application logic |
+
+After the project-level guides, we can create focused topic documents for concepts such as DTOs, Dependency Injection, EF Core, Repository Pattern, AutoMapper, and middleware.
+
+---
+
+## Final learning milestone
+
+By completing this README, you should be able to:
+
+- Create a .NET solution from scratch.
+- Add multiple projects to the solution.
+- Understand why projects are separated.
+- Create and configure project references.
+- Understand the initial folder structure.
+- Register and map API controllers.
+- Create a controller and define an endpoint route.
+- Run the API and test the first HTTP GET endpoint.
+
+**Next step:** Open the API project README and learn how the HTTP application is configured and how requests move through its pipeline.
