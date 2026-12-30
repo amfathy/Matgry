@@ -1,7 +1,7 @@
-﻿using Matgary.Core.Entities.Entity;
+using Matgary.Core.Entities.Entity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
-using System.Reflection;
+using Matgary.Repository.Identity;
 
 public class AppIdentityDbContext : IdentityDbContext<ApplicationUser>
 {
@@ -19,6 +19,9 @@ public class AppIdentityDbContext : IdentityDbContext<ApplicationUser>
             Assembly.GetExecutingAssembly(),
             type => type.Namespace == "Matgary.Repository.Identity.Configurations"
         );
+
+        // Identity users, roles, role links, and user addresses are migration seeds.
+        AppIdentityDbContextSeed.SeedModel(modelBuilder);
     }
 
     public DbSet<Address> Addresses { get; set; }
