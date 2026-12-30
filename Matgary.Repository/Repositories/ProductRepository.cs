@@ -33,6 +33,42 @@ public class ProductRepository: GenericRepository<Product>, IProductRepository
             .ToListAsync();
     }
 
+    private  IQueryable<Product> ApplyFilteration (IQueryable<Product> query , ProductParam productParam)
+    {
+        if (productParam.Id.HasValue)
+            query = query.Where(x => x.Id == productParam.Id.Value);
+
+        if (productParam.brandId.HasValue)
+            query = query.Where(x => x.BrandId == productParam.brandId.Value);
+
+        if (productParam.typeId.HasValue)
+            query = query.Where(x => x.TypeId == productParam.typeId.Value);
+
+        return query; 
+    }
+ 
+    private IQueryable<Product> ApplySorting (IQueryable<Product> query , ProductParam productParam)
+    {
+        query = productParam.sort switch
+        {
+            "priceAsc" => query.OrderBy(x => x.Price).ThenBy(x => x.Id),
+            "priceDesc" => query.OrderByDescending(x => x.Price).ThenBy(x => x.Id),
+            "nameAsc" => query.OrderBy(x => x.Name).ThenBy(x => x.Id),
+            "nameDesc" => query.OrderByDescending(x => x.Name).ThenBy(x => x.Id),
+            _ => query.OrderBy(x => x.Id)
+        };
+        return query; 
+    }
+
+    private async Task<IReadOnlyList<Product>> ApplyPagination (IQueryable<Product> query , ProductParam productParam)
+    {
+        var skip = (productParam.PageIndex - 1) * productParam.PageSize;
+
+        return await query
+            .Skip(skip)
+            .Take(productParam.PageSize)
+            .ToListAsync();
+    }
 
     public async Task<PaginationDto<Product>> GetProductsWithDetailsAsync(
      ProductParam productParam)
@@ -43,35 +79,13 @@ public class ProductRepository: GenericRepository<Product>, IProductRepository
             .Include(p => p.productType)
             .AsQueryable();
 
-        // Filtering
-        if (productParam.Id.HasValue)
-            query = query.Where(x => x.Id == productParam.Id.Value);
+        query = ApplyFilteration(query , productParam);
 
-        if (productParam.brandId.HasValue)
-            query = query.Where(x => x.BrandId == productParam.brandId.Value);
-
-        if (productParam.typeId.HasValue)
-            query = query.Where(x => x.TypeId == productParam.typeId.Value);
-
-        // Sorting
-        query = productParam.sort switch
-        {
-            "priceAsc" => query.OrderBy(x => x.Price).ThenBy(x => x.Id),
-            "priceDesc" => query.OrderByDescending(x => x.Price).ThenBy(x => x.Id),
-            "nameAsc" => query.OrderBy(x => x.Name).ThenBy(x => x.Id),
-            "nameDesc" => query.OrderByDescending(x => x.Name).ThenBy(x => x.Id),
-            _ => query.OrderBy(x => x.Id)
-        };
+        query = ApplySorting(query , productParam);
 
         var totalCount = await query.CountAsync();
 
-        // Pagination
-        var skip = (productParam.PageIndex - 1) * productParam.PageSize;
-
-        var data =  await query
-            .Skip(skip)
-            .Take(productParam.PageSize)
-            .ToListAsync();
+        var data = await ApplyPagination(query , productParam);
 
         return new PaginationDto<Product>
         {

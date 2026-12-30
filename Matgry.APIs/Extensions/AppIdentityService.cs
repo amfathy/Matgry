@@ -1,6 +1,5 @@
 ﻿using Matgary.Core.Entities.Entity;
-using Matgary.Repository.Identity;
-using Microsoft.AspNetCore.Identity;
+ using Microsoft.AspNetCore.Identity;
 
 namespace Matgry.APIs.Extensions
 {
