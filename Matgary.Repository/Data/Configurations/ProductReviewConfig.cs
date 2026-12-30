@@ -1,31 +1,31 @@
-﻿using Matgary.Core.Entities;
+using Matgary.Core.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-public class ProductReviewConfig
-    : IEntityTypeConfiguration<ProductReview>
+namespace Matgary.Repository.Data.Configurations;
+
+public class ProductReviewConfig : IEntityTypeConfiguration<ProductReview>
 {
     public void Configure(EntityTypeBuilder<ProductReview> builder)
     {
-        builder.Property(x => x.Rating)
+        builder.Property(review => review.Rating)
             .IsRequired();
 
-        builder.ToTable(t =>
-            t.HasCheckConstraint(
-                "CK_ProductReview_Rating",
-                "[Rating] >= 1 AND [Rating] <= 5"));
+        builder.ToTable(table => table.HasCheckConstraint(
+            "CK_ProductReview_Rating",
+            "[Rating] >= 1 AND [Rating] <= 5"));
 
-        builder.Property(x => x.Comment)
+        builder.Property(review => review.Comment)
             .HasMaxLength(1000);
 
-        builder.HasOne(x => x.Product)
+        builder.HasOne(review => review.Product)
             .WithMany()
-            .HasForeignKey(x => x.ProductId);
+            .HasForeignKey(review => review.ProductId);
 
-        builder.HasIndex(x => new
+        builder.HasIndex(review => new
         {
-            x.UserId,
-            x.ProductId
+            review.UserId,
+            review.ProductId
         }).IsUnique();
     }
 }
