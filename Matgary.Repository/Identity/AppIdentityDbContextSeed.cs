@@ -1,3 +1,5 @@
+using System;
+using System.Linq;
 using Matgary.Core.Entities.Entity;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
