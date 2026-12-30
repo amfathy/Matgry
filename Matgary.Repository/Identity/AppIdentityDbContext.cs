@@ -1,7 +1,7 @@
 using Matgary.Core.Entities.Entity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
-using Matgary.Repository.Identity;
+using System.Reflection;
 
 public class AppIdentityDbContext : IdentityDbContext<ApplicationUser>
 {
