@@ -1,9 +1,7 @@
 using Matgary.Core.Entities;
-using Matgary.Core.Entities.Entity;
 using Matgary.Core.Repositories;
 using Matgary.Repository;
 using Matgary.Repository.Data;
-using Matgary.Repository.Data.DataSeed;
 using Matgary.Repository.Identity;
 using Matgary.Repository.Repositories;
 using Matgary.Service.Interfaces;
@@ -11,11 +9,8 @@ using Matgry.APIs.Errors;
 using Matgry.APIs.Extensions;
 using Matgry.APIs.Helper;
 using Matgry.APIs.Middleware;
-using Microsoft.AspNetCore.Components;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Options;
 
 namespace Matgry.APIs
 {
@@ -25,110 +20,74 @@ namespace Matgry.APIs
         {
             var builder = WebApplication.CreateBuilder(args);
 
-            #region Congfigure Service
-           
-            builder.Services.AddControllers();
+            #region Configure Services
 
+            builder.Services.AddControllers();
             builder.Services.AddOpenApi();
 
-
-
-            //-----------------------------------------------------------------------------------------------
-            // database connections 
-            builder.Services.AddDbContext<StoreContext>( options =>
+            // Store database.
+            builder.Services.AddDbContext<StoreContext>(options =>
             {
                 options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
                 options.LogTo(Console.WriteLine, LogLevel.Information);
             });
-            builder.Services.AddDbContext<AppIdentityDbContext>(Options =>
+
+            // ASP.NET Core Identity database.
+            builder.Services.AddDbContext<AppIdentityDbContext>(options =>
             {
-                Options.UseSqlServer(builder.Configuration.GetConnectionString("IdentityConnection"));
-                Options.LogTo(Console.WriteLine, LogLevel.Information);
+                options.UseSqlServer(builder.Configuration.GetConnectionString("IdentityConnection"));
+                options.LogTo(Console.WriteLine, LogLevel.Information);
             });
-            //-----------------------------------------------------------------------------------------------
 
-
-            //-----------------------------------------------------------------------------------------------
-            // Extension method to add identity service
             builder.Services.AddIdentityService();
-            //-----------------------------------------------------------------------------------------------
 
-
-            //-----------------------------------------------------------------------------------------------
-            //INSTED OF CREATING THIS FOR EACH TYPE LIKE : 
-            //builder.Services.AddScoped<IGenericRepository<Product>, GenericRepository<Product>>();
             builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
-            //-----------------------------------------------------------------------------------------------
-
             builder.Services.AddScoped<IProductRepository, ProductRepository>();
-
             builder.Services.AddScoped<IProductService, ProductService>();
 
-            //-----------------------------------------------------------------------------------------------
-            // injection for mapping and Dtos
-            builder.Services.AddAutoMapper(cfg => { },typeof(MappingProfiles).Assembly);
-            //----------------------------------------------------------------
+            builder.Services.AddAutoMapper(cfg => { }, typeof(MappingProfiles).Assembly);
 
-
-
-            //----------------------------------------------------------------
-            // Handling ValidationError "Bad Request"
-
-            builder.Services.Configure<ApiBehaviorOptions>(Options =>
+            // Return a consistent response body for automatic model validation errors.
+            builder.Services.Configure<ApiBehaviorOptions>(options =>
             {
-                Options.InvalidModelStateResponseFactory = (ActionResult) =>
+                options.InvalidModelStateResponseFactory = actionContext =>
                 {
-                    var errors = ActionResult.ModelState
-                    .Where(p => p.Value.Errors.Count() > 0)
-                    .SelectMany(p => p.Value.Errors)
-                    .Select(e => e.ErrorMessage)
-                    .ToArray();
+                    var errors = actionContext.ModelState
+                        .Where(entry => entry.Value?.Errors.Count > 0)
+                        .SelectMany(entry => entry.Value!.Errors)
+                        .Select(error => error.ErrorMessage)
+                        .ToArray();
 
-                    var ValidationErrorResponse = new ApiResponseValidationError()
+                    var validationErrorResponse = new ApiResponseValidationError
                     {
                         Errors = errors
                     };
 
-                    return new BadRequestObjectResult(ValidationErrorResponse);
+                    return new BadRequestObjectResult(validationErrorResponse);
                 };
-
             });
 
-            //----------------------------------------------------------------
-           
             #endregion
-
-
 
             var app = builder.Build();
 
-            #region Add services to container 
-            //-----------------------------------------------------------------------------------------------
-            // instead of update dbase manually from cmd , we ask CLR to get object from storecontext and 
-            // call Database.MigrateAsync from object .
-            // we explicitlt take the object and call the ctor .
+            #region Apply Migrations
 
-            using (var Scope = app.Services.CreateScope())
+            // HasData records are inserted by EF Core migrations.
+            // Create a migration locally and apply it to your local databases.
+            using (var scope = app.Services.CreateScope())
             {
-                var dbContext = Scope.ServiceProvider.GetRequiredService<StoreContext>();
-                var IdentityDbContext = Scope.ServiceProvider.GetRequiredService<AppIdentityDbContext>();
-                var userManager = Scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+                var storeContext = scope.ServiceProvider.GetRequiredService<StoreContext>();
+                var identityContext = scope.ServiceProvider.GetRequiredService<AppIdentityDbContext>();
 
-                await dbContext.Database.MigrateAsync(); // update database 
-                await IdentityDbContext.Database.MigrateAsync();
-
-               
-
-                await AppIdentityDbContextSeed.SeedUserAsync(userManager);
-                await StoreContextSeed.SeedAsync(dbContext);  
+                await storeContext.Database.MigrateAsync();
+                await identityContext.Database.MigrateAsync();
             }
-            //-----------------------------------------------------------------------------------------------
-            #endregion
 
+            #endregion
 
             app.UseMiddleware<ExceptionMiddlware>();
 
-            #region Configure HTTP Request 
             if (app.Environment.IsDevelopment())
             {
                 app.MapOpenApi();
@@ -138,9 +97,8 @@ namespace Matgry.APIs
             app.UseStaticFiles();
             app.UseAuthorization();
 
-            app.MapControllers(); 
-            #endregion
-              
+            app.MapControllers();
+
             app.Run();
         }
     }
