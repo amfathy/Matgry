@@ -48,14 +48,14 @@ git clone https://github.com/amfathy/Matgry.git
 cd Matgry
 ```
 
-Open the solution in your IDE, or list the files and projects:
+Inspect the repository root:
 
 ```bash
 dir
 dotnet sln list
 ```
 
-If `dotnet sln list` reports that no solution file is present, open the API project directly from the IDE or use the project path once you have verified the actual `.csproj` location.
+**Repository snapshot note:** the current `main` branch tree contains the C# source folders and files, but no tracked `.sln` or `.csproj` files were present when this guide was written. Therefore, the source code can be inspected, but the checkout as currently published may not be buildable with the `dotnet` CLI until the solution/project files are restored or added. If your local working copy contains these files (for example, they are untracked or available on another branch), use their actual paths.
 
 ## 4. Understand the startup project
 
@@ -72,7 +72,7 @@ Matgry.APIs/
   Errors/
 ```
 
-Run commands from the repository root, using the API project file as the startup target:
+Once the `.sln` and `.csproj` files are available, run the following from the repository root (replace the placeholder with the actual API project path):
 
 ```bash
 dotnet restore <path-to-Matgry.APIs.csproj>
@@ -80,7 +80,7 @@ dotnet build <path-to-Matgry.APIs.csproj>
 dotnet run --project <path-to-Matgry.APIs.csproj>
 ```
 
-Replace the placeholder with the actual project-file path in your checkout. The source tree currently exposes the API source files, but the project-file path and launch profile should be verified in the local checkout before copying a fixed path or URL into scripts.
+Do not copy the placeholder literally. At present, the published repository tree does not expose the API `.csproj`, so its target framework and exact project path cannot be confirmed from the tracked source files.
 
 ### What happens in Program.cs?
 
@@ -239,8 +239,8 @@ Optional query parameters are bound to `ProductParam`. The implementation suppor
 | `brandId` | Filter by brand ID |
 | `typeId` | Filter by type ID |
 | `sort` | Sort: `priceAsc`, `priceDesc`, `nameAsc`, or `nameDesc` |
-| `PageIndex` | Requested page number |
-| `PageSize` | Number of records per page |
+| `PageIndex` | Requested page number; defaults to `1` and is clamped to a minimum of `1` |
+| `PageSize` | Number of records per page; defaults to `10` and is clamped between `1` and `10` |
 
 For example, after checking the parameter defaults and database contents in your local project, a request could look like:
 
@@ -248,7 +248,7 @@ For example, after checking the parameter defaults and database contents in your
 GET /api/product?brandId=1&typeId=2&sort=priceAsc&PageIndex=1&PageSize=10
 ```
 
-The parameter names are based on the current repository implementation. Query-string binding is generally case-insensitive, but use the names shown in the DTO for consistency.
+The parameter names and defaults are based on `Matgary.Core/DTOs/ProductParam.cs`. Query-string binding is generally case-insensitive, but use the names shown in the DTO for consistency. The current implementation limits `PageSize` to a maximum of 10.
 
 The action returns `Ok(products)`, which produces an HTTP `200 OK` response when the operation completes successfully.
 
